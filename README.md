@@ -41,6 +41,11 @@ releases of each project in `projects.json`:
   list itself is signed too (`repomd.xml.asc`), but `jolteditor.repo` doesn't ask for that.
 - **Files that aren't in a list any more** stay for three days, as someone may still have the list from before.
 
+Each change of a list is committed to `lists`, so that it can be seen what was offered when.
+
+**GitHub turns the schedule off after 60 days without a commit**, which means 60 days without a new version of anything. Turn
+it on again with `gh workflow enable lists.yml`, or on the page of the workflow.
+
 The lists offer whatever is in the releases of a project: whoever can change those decides what people get.
 
 ## Adding a project

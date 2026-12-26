@@ -289,6 +289,10 @@ def main():
         if not ours:
             host.create(channel)
         publish(host, channel, out, unused)
+    # A record of what was offered when.
+    record = HERE / "lists" / f"{channel}.json"
+    record.parent.mkdir(exist_ok=True)
+    record.write_text(json.dumps(packages, indent=2) + "\n")
     print(f"{channel}: " + (", ".join(package["file"] for package in packages) or "no packages yet"))
 
 

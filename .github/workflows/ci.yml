@@ -16,7 +16,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - run: shellcheck --severity=warning key.sh test/*.sh
+      - run: shellcheck --severity=warning *.sh test/*.sh
       # People have these in their systems, and nothing would tell them of others.
       - name: Check that no address is missing
         run: |
