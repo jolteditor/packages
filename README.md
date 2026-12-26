@@ -3,8 +3,6 @@
 The packages of [Jolt](https://github.com/jolteditor/jolt) for apt and dnf. Add the repository once, then install and update
 them like the packages of your system.
 
-**It isn't online yet.**
-
 Debian 12, Ubuntu 22.04 and newer:
 
 ```sh
@@ -24,6 +22,8 @@ sudo dnf install jolt-canary
 |---|---|
 | `jolt` | Jolt. There is no stable version yet |
 | `jolt-canary` | The newest builds. It installs beside `jolt`, with settings of its own |
+
+Jolt's packages are for x86-64.
 
 To remove the repository, delete the file that the first command made.
 
