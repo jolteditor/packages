@@ -1,0 +1,7 @@
+/ https://github.com/jolteditor/packages 302
+/apt/dists/:channel/InRelease https://github.com/jolteditor/packages/releases/download/:channel/InRelease 302
+/apt/dists/:channel/main/:processor/by-hash/SHA256/:hash https://github.com/jolteditor/packages/releases/download/:channel/sha256-:hash 302
+/apt/dists/:channel/main/:processor/:file https://github.com/jolteditor/packages/releases/download/:channel/:processor-:file 302
+/apt/pool/:repository/:release/:file https://github.com/jolteditor/:repository/releases/download/:release/:file 302
+/rpm/:channel/repodata/:file https://github.com/jolteditor/packages/releases/download/:channel/:file 302
+/rpm/:channel/:file https://github.com/jolteditor/packages/releases/download/:channel/:file 302

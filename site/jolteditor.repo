@@ -1,0 +1,15 @@
+[jolteditor-stable]
+name=Jolt
+baseurl=https://packages.jolteditor.com/rpm/stable/
+gpgkey=https://packages.jolteditor.com/jolteditor.asc
+gpgcheck=1
+metadata_expire=1h
+skip_if_unavailable=1
+
+[jolteditor-canary]
+name=Jolt Canary
+baseurl=https://packages.jolteditor.com/rpm/canary/
+gpgkey=https://packages.jolteditor.com/jolteditor.asc
+gpgcheck=1
+metadata_expire=1h
+skip_if_unavailable=1

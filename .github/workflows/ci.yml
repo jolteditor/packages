@@ -1,0 +1,32 @@
+name: CI
+
+on:
+  push:
+    branches: [master]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - run: shellcheck key.sh test/*.sh
+      # People have these in their systems, and nothing would tell them of others.
+      - name: Check that no address is missing
+        run: |
+          for path in /apt/dists/ /apt/pool/ /rpm/; do
+            grep -q "^$path" site/_redirects || { echo "::error::$path is missing"; exit 1; }
+          done
+          for file in jolteditor.repo jolteditor.asc jolteditor.sources; do
+            [ -e "site/$file" ] || echo "::warning::site/$file is missing"
+          done
+          # Both have to be the same key.
+          [ ! -e site/jolteditor.asc ] || { ./key.sh public && git diff --exit-code site; }
+      - name: Install and update packages on Debian, Ubuntu and Fedora
+        run: test/test.sh
