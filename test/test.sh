@@ -11,6 +11,8 @@ stop() {
 finish() {
     [ "$1" = 0 ] || { echo "FAILED. The server's last lines:"; docker logs --tail 20 $name-server 2>&1; } >&2
     stop
+    # On Linux, what the containers have written belongs to root.
+    docker run --rm --volume "$work:/work" $name sh -c 'rm -rf /work/*' || true
     rm -rf "$work"
 }
 trap 'finish $?' EXIT
