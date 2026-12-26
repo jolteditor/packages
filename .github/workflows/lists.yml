@@ -1,9 +1,7 @@
-# Looks for new versions of the projects, and puts them in the lists.
+# Looks for new versions of the projects, and puts them in the lists. The projects start it when they have released one.
 name: Lists
 
 on:
-  schedule:
-    - cron: "7,27,47 * * * *"
   push:
     branches: [master]
     paths: [projects.json, update.py, site/jolteditor.asc]
@@ -54,7 +52,3 @@ jobs:
           sudo apt-get update -qq && sudo apt-get install --yes --no-install-recommends createrepo-c rpm > /dev/null
           printenv PACKAGES_KEY | gpg --batch --quiet --import
           for channel in stable canary; do ./update.py $channel $REMOVE; done
-      # Nothing in the site has changed, so Cloudflare needn't build it.
-      - name: Commit the record of what is in them
-        if: steps.look.outputs.new
-        run: ./commit.sh "[CF-Pages-Skip] Update the lists" lists

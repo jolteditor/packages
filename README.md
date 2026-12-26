@@ -33,18 +33,13 @@ There are two lists, `stable` and `canary`, and the file that people add has bot
 [release of this repository](https://github.com/jolteditor/packages/releases) whose files are replaced, and
 `site/_redirects` leads there. So a new version changes nothing in `site`.
 
-`lists.yml` looks for new versions every 20 minutes and runs `update.py`, which takes the newest `.deb` and `.rpm` from the
+A project starts the workflow `lists.yml` when it has released a version. That runs `update.py`, which takes the newest `.deb` and `.rpm` from the
 releases of each project in `projects.json`:
 
 - **apt** gets a signed list with the hashes of the packages. These stay in the releases of their project.
 - **dnf** gets packages that are signed one by one, as Fedora refuses others. The signed copies are in the releases here. The
   list itself is signed too (`repomd.xml.asc`), but `jolteditor.repo` doesn't ask for that.
 - **Files that aren't in a list any more** stay for three days, as someone may still have the list from before.
-
-Each change of a list is committed to `lists`, so that it can be seen what was offered when.
-
-**GitHub turns the schedule off after 60 days without a commit**, which means 60 days without a new version of anything. Turn
-it on again with `gh workflow enable lists.yml`, or on the page of the workflow.
 
 The lists offer whatever is in the releases of a project: whoever can change those decides what people get.
 
@@ -53,7 +48,9 @@ The lists offer whatever is in the releases of a project: whoever can change tho
 1. Its releases need files with names such as `hangar-1.2.0-linux-x86_64.deb` and `hangar-1.2.0-linux-aarch64.rpm`. Stable
    versions are in the release that GitHub marks as the latest. Canary's are in one release with the tag `canary`, with
    versions such as `1.3.0-canary.7`. In the package itself that is `1.3.0~canary.7`, which sorts before 1.3.0.
-2. Add it to `projects.json`, with the name of its package in each list: `{ "repository": "hangar", "stable": "hangar" }`. It
+2. Its workflow starts `lists.yml` after each release, with a token that may only do that. Jolt's `canary.yml` and
+   `published.yml` show how.
+3. Add it to `projects.json`, with the name of its package in each list: `{ "repository": "hangar", "stable": "hangar" }`. It
    can't offer packages with other names.
 
 Whoever has the repository can install it from then on.
