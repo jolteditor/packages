@@ -98,6 +98,8 @@ class Folder:
         shutil.copy(self.root / repository / tag / name, folder)
 
     def upload(self, tag, path):
+        if not path.stat().st_size:
+            sys.exit(f"GitHub doesn't take the empty {path.name}")
         shutil.copyfile(path, self.root / OURS / tag / path.name)
 
     def rename(self, file, name):
@@ -187,11 +189,12 @@ def list_for_apt(channel, packages, folder, key, out):
                 text += f"Filename: pool/{package['repository']}/{package['tag']}/{package['file']}\n"
                 text += f"Size: {path.stat().st_size}\nSHA256: {sha256(path)}\n\n"
         for end, content in ("", text.encode()), (".gz", gzip.compress(text.encode(), mtime=0)):
-            name = f"binary-{architecture}-Packages{end}"
-            (out / name).write_bytes(content)
             digest = hashlib.sha256(content).hexdigest()
-            # apt asks for the list by its hash. So one that is replaced while someone reads it does no harm.
-            (out / f"sha256-{digest}").write_bytes(content)
+            # As in Debian, only the compressed one can be downloaded. The other may be empty, which GitHub doesn't take.
+            if end:
+                (out / f"binary-{architecture}-Packages{end}").write_bytes(content)
+                # apt asks for the list by its hash. So one that is replaced while someone reads it does no harm.
+                (out / f"sha256-{digest}").write_bytes(content)
             entries.append(f" {digest} {len(content)} main/binary-{architecture}/Packages{end}")
     release = out / "Release"
     release.write_text("\n".join([
