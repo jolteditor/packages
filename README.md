@@ -6,6 +6,7 @@ them like the packages of your system.
 Debian 12, Ubuntu 22.04 and newer:
 
 ```sh
+sudo apt install curl
 sudo curl -fsSL -o /etc/apt/sources.list.d/jolteditor.sources https://packages.jolteditor.com/jolteditor.sources
 sudo apt update
 sudo apt install jolt-canary
