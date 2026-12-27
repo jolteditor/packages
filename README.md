@@ -23,7 +23,7 @@ sudo dnf install jolt-canary
 | `jolt` | Jolt. There is no stable version yet |
 | `jolt-canary` | The newest builds. It installs beside `jolt`, with settings of its own |
 
-Jolt's packages are for x86-64.
+Jolt's packages are for x86-64 and ARM64.
 
 To remove the repository, delete the file that the first command made.
 
