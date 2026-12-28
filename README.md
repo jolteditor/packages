@@ -22,7 +22,7 @@ sudo dnf install jolt-canary
 | Package | What it is |
 |---|---|
 | `jolt` | Jolt. There is no stable version yet |
-| `jolt-canary` | The newest builds. It installs beside `jolt`, with settings of its own |
+| `jolt-canary` | Built from the latest changes. Can be installed alongside `jolt` |
 
 Jolt's packages are for x86-64 and ARM64.
 
