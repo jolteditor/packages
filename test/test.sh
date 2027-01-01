@@ -32,7 +32,11 @@ make sh -euc '
     ./key.sh public
     sed -i "s|https://packages.jolteditor.com|http://packages|" site/jolteditor.sources site/jolteditor.repo'
 canary() {
-    make test/make.sh jolt jolt-canary "$1" releases/jolt/canary
+    tag=$2
+    make test/make.sh jolt jolt-canary "$1" "releases/jolt/$tag"
+    url="https://github.com/jolteditor/jolt/releases/download/$tag/jolt-$1-linux-x86_64.tar.gz"
+    make sh -c 'echo "$1" > releases/jolt/canary.json' sh \
+        "$(printf '{"channel":"canary","version":"%s","files":{"linux-x86_64":{"url":"%s"}}}' "$1" "$url")"
     make ./update.py canary
 }
 fails() {
@@ -42,7 +46,9 @@ fails() {
 
 echo "== Lists"
 make ./update.py stable
-canary 0.2.0-canary.9
+canary 0.2.0-canary.9 canary
+# An uploaded release is invisible until the feed advances.
+make test/make.sh jolt jolt-canary 0.2.0-canary.11 releases/jolt/canary-0.2.0-11
 [ "$(make ./update.py canary --check)" = "canary: nothing new" ]
 docker run --detach --label $name --name $name-server --network $name --network-alias packages --volume "$work:/work:ro" $name \
     python3 /work/test/server.py /work/site /work/releases > /dev/null
@@ -84,7 +90,7 @@ each "$alone; cp /site/jolteditor.sources /etc/apt/sources.list.d; apt-get updat
     "$alone; cp /site/jolteditor.repo /etc/yum.repos.d; dnf install --assumeyes jolt-canary; $(has jolt-canary 0.2.0-canary.9)" installed
 content
 echo "== Update, with all that the system has. Number 10 has to come after 9"
-canary 0.2.0-canary.10
+canary 0.2.0-canary.10 canary-0.2.0-10
 each "apt-get update; apt-get upgrade --yes; $(has jolt-canary 0.2.0-canary.10)" \
     "dnf upgrade --refresh --assumeyes; $(has jolt-canary 0.2.0-canary.10)" updated
 content
@@ -98,15 +104,15 @@ each "apt-get update; apt-get install --yes jolt; $both" "dnf install --refresh 
 content
 
 echo "== What must not get into a list"
-make sh -c 'mkdir -p kept && mv releases/jolt/canary/* kept'
+make sh -c 'mkdir -p kept && mv releases/jolt/canary-0.2.0-10/* kept'
 fails ./update.py canary
-make test/make.sh jolt bash 9.9.9-canary.11 releases/jolt/canary
+make test/make.sh jolt bash 0.2.0-canary.10 releases/jolt/canary-0.2.0-10
 fails ./update.py canary
-make sh -c 'rm releases/jolt/canary/* && mv kept/* releases/jolt/canary'
+make sh -c 'rm releases/jolt/canary-0.2.0-10/* && mv kept/* releases/jolt/canary-0.2.0-10'
 make ./update.py canary
 
 echo "== Packages that someone has changed"
-make sh -c 'for file in releases/jolt/canary/*.deb releases/packages/canary/*.rpm; do printf x >> $file; done'
+make sh -c 'for file in releases/jolt/canary-0.2.0-10/*.deb releases/packages/canary/*.rpm; do printf x >> $file; done'
 again="apt-get remove --yes jolt-canary; apt-get clean"
 each "$again; ! apt-get install --yes jolt-canary" \
     "dnf remove --assumeyes jolt-canary; dnf clean all; ! dnf install --assumeyes jolt-canary" refused

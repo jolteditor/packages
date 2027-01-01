@@ -21,7 +21,7 @@ sudo dnf install jolt-canary
 
 | Package | What it is |
 |---|---|
-| `jolt` | Jolt. There is no stable version yet |
+| `jolt` | Latest stable release |
 | `jolt-canary` | Built from the latest changes. Can be installed alongside `jolt` |
 
 Jolt's packages are for x86-64 and ARM64.
@@ -47,8 +47,9 @@ The lists offer whatever is in the releases of a project: whoever can change tho
 ## Adding a project
 
 1. Its releases need files with names such as `hangar-1.2.0-linux-x86_64.deb` and `hangar-1.2.0-linux-aarch64.rpm`. Stable
-   versions are in the release that GitHub marks as the latest. Canary's are in one release with the tag `canary`, with
-   versions such as `1.3.0-canary.7`. In the package itself that is `1.3.0~canary.7`, which sorts before 1.3.0.
+   versions are in the release that GitHub marks as the latest. Canary uses the release selected by `canary.json` on
+   the project's `canary-feed` branch. For example, `1.3.0-canary.7` uses tag `canary-1.3.0-7`. The initial feed can
+   still point at the old `canary` tag. In the package itself the version is `1.3.0~canary.7`, which sorts before 1.3.0.
 2. Its workflow starts `lists.yml` after each release, with a token that may only do that. Jolt's `canary.yml` and
    `published.yml` show how.
 3. Add it to `projects.json`, with the name of its package in each list: `{ "repository": "hangar", "stable": "hangar" }`. It

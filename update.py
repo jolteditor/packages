@@ -43,6 +43,12 @@ def sha256(path):
 
 
 class GitHub:
+    def canary(self, repository):
+        # The redirect at updates.jolteditor.com may still be cached after publication.
+        data = run("gh", "api", "-H", "Accept: application/vnd.github.raw+json",
+                   f"repos/{OWNER}/{repository}/contents/canary.json?ref=canary-feed")
+        return json.loads(json.loads(data)["feed"])
+
     def find(self, repository, tag):
         """The tag and the files of a release, or None if there is no such release."""
         path = f"repos/{OWNER}/{repository}/releases/" + (f"tags/{tag}" if tag else "latest")
@@ -80,6 +86,9 @@ class Folder:
 
     def __init__(self, root):
         self.root = Path(root)
+
+    def canary(self, repository):
+        return json.loads((self.root / repository / "canary.json").read_text())
 
     def find(self, repository, tag):
         latest = self.root / repository / "latest"
@@ -128,10 +137,30 @@ def wanted(host, channel):
         if channel not in project:
             continue
         repository = project["repository"]
-        release = host.find(repository, None if channel == "stable" else channel)
-        if not release:
-            continue
-        tag, files = release
+        if channel == "canary":
+            feed = host.canary(repository)
+            version = feed["version"]
+            if feed["channel"] != channel or not re.fullmatch(r"\d+\.\d+\.\d+-canary\.\d+", version):
+                sys.exit(f"Invalid Canary feed for {repository}")
+            # The migration seed points to the original rolling release.
+            tag = "canary-" + version.replace("-canary.", "-")
+            root = f"https://github.com/{OWNER}/{repository}/releases/download/"
+            url = feed["files"]["linux-x86_64"]["url"]
+            if url.startswith(root + "canary/"):
+                tag = "canary"
+            if not url.startswith(f"{root}{tag}/") or not url.endswith(f"-{version}-linux-x86_64.tar.gz"):
+                sys.exit(f"Unexpected Canary URL for {repository}: {url}")
+            release = host.find(repository, tag)
+            if not release:
+                sys.exit(f"Missing release {repository}/{tag}")
+            files = {name: asset for name, asset in release[1].items() if f"-{version}-linux-" in name}
+            if set(newest(files)) != {(kind, arch) for kind in ("deb", "rpm") for arch in DEBIAN}:
+                sys.exit(f"Incomplete release {repository}/{tag}")
+        else:
+            release = host.find(repository, None)
+            if not release:
+                continue
+            tag, files = release
         for (kind, processor), name in sorted(newest(files).items()):
             packages.append({"name": project[channel], "kind": kind, "processor": processor, "repository": repository,
                              "tag": tag, "file": name, "digest": files[name]["digest"]})
